@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#08090c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI MACHINE" />
+  <title>AI MACHINE — POWER BY XMO</title>
+  <style>
+    :root {
+      --bg: #08090c;
+      --panel: #0d0f14;
+      --elev: #13161e;
+      --line: #1c2029;
+      --ink: #f1f5f9;
+      --dim: #7e889b;
+      --ice: #38bdf8;
+      --ice-dim: rgba(56, 189, 248, 0.12);
+      --danger: #f43f5e;
+      --ok: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      height: 100dvh;
+      display: flex;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #232836;
+      border-radius: 2px;
+    }
+
+    /* Splash */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 3000;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #splash.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-logo {
+      font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: 3.5px;
+      color: var(--ink);
+    }
+
+    .splash-power {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      color: var(--ice);
+      font-weight: 700;
+    }
+
+    /* Backdrop */
+    #backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 8, 0.72);
+      z-index: 180;
+    }
+
+    #backdrop.open {
+      display: block;
+    }
+
+    /* Sidebar */
+    .rail {
+      width: 268px;
+      background: var(--panel);
+      border-left: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 200;
+      transition: transform 0.2s ease;
+    }
+
+    .rail-head {
+      height: 52px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rail-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--dim);
+      letter-spacing: 0.5px;
+    }
+
+    .rail-search {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .input-flat {
+      width: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-flat:focus {
+      border-color: var(--ice);
+    }
+
+    #historyList {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hist-empty {
+      color: var(--dim);
+      font-size: 0.76rem;
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .hist-row {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 9px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .hist-row:hover {
+      background: var(--elev);
+      border-color: var(--line);
+    }
+
+    .hist-row.crit {
+      border-right: 2px solid var(--danger);
+    }
+
+    .hist-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .hist-q {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hist-sub {
+      font-size: 0.68rem;
+      color: var(--dim);
+      margin-top: 2px;
+    }
+
+    .hist-x {
+      background: none;
+      border: none;
+      color: var(--dim);
+      font-size: 0.88rem;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .hist-x:hover {
+      color: var(--danger);
+      background: rgba(244, 63, 94, 0.12);
+    }
+
+    .rail-foot {
+      padding: 8px 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      height: 52px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .id-cluster {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.62rem;
+      letter-spacing: 2px;
+      color: var(--ice);
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn {
+      background: var(--elev);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--ice);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.ice {
+      background: var(--ice);
+      color: #05080d;
+      border-color: var(--ice);
+      font-weight: 700;
+    }
+
+    .btn.ice:hover:not(:disabled) {
+      background: #7dd3fc;
+      border-color: #7dd3fc;
+    }
+
+    .btn.live {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn.x-danger:hover:not(:disabled) {
+      border-color: var(--danger);
+      color: #fda4af;
+    }
+
+    /* Stream */
+    #stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .msg {
+      max-width: min(720px, 90%);
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.68;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .msg.user {
+      align-self: flex-start;
+      background: var(--ice-dim);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: var(--ink);
+    }
+
+    .msg.ai {
+      align-self: flex-end;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .msg.ai.crit {
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .msg.wait {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ice);
+      font-size: 0.82rem;
+    }
+
+    .dot-spin {
+      width: 13px;
+      height: 13px;
+      border: 2px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--ice);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .msg img {
+      margin-top: 8px;
+      max-width: min(240px, 100%);
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      display: block;
+    }
+
+    .msg audio {
+      margin-top: 8px;
+      max-width: 100%;
+      width: 240px;
+      height: 32px;
+      display: block;
+    }
+
+    .msg-tools {
+      margin-top: 9px;
+      padding-top: 7px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .yt-a {
+      font-size: 0.74rem;
+      color: var(--ice);
+      text-decoration: none;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      background: var(--ice-dim);
+    }
+
+    .yt-a:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    /* Attachment strip */
+    #attachBar {
+      display: none;
+      padding: 6px 14px;
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--ice);
+    }
+
+    #attachBar.on {
+      display: flex;
+    }
+
+    .attach-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    #attachThumb {
+      width: 30px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      display: none;
+    }
+
+    #attachThumb.on {
+      display: block;
+    }
+
+    /* 3 Clear Shortcuts */
+    .shortcuts {
+      padding: 6px 14px;
+      background: var(--bg);
+      border-top: 1px solid var(--line);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sc-btn {
+      background: var(--panel);
+      color: var(--dim);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 4px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .sc-btn:hover {
+      color: var(--ink);
+      border-color: var(--ice);
+      background: var(--elev);
+    }
+
+    /* Composer */
+    .composer {
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #promptBox {
+      flex: 1;
+      min-width: 120px;
+      background: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    #promptBox:focus {
+      border-color: var(--ice);
+    }
+
+    /* Minimal notice */
+    #notice {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--elev);
+      color: var(--ink);
+      border: 1px solid var(--ice);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      z-index: 2500;
+    }
+
+    #notice.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .rail {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        right: 0;
+        transform: translateX(100%);
+      }
+      .rail.open {
+        transform: translateX(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="splash">
+    <div class="splash-logo">AI MACHINE</div>
+    <div class="splash-power">POWER BY XMO</div>
+  </div>
+
+  <div id="backdrop" onclick="App.toggleRail(false)"></div>
+  <div id="notice" role="status" aria-live="polite"></div>
+
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <span class="rail-title">السجل</span>
+      <button type="button" class="btn" onclick="App.newThread()">جديد</button>
+    </div>
+
+    <div class="rail-search">
+      <input
+        type="text"
+        id="searchInput"
+        class="input-flat"
+        placeholder="بحث..."
+        oninput="HistoryView.render()"
+      />
+    </div>
+
+    <div id="historyList"></div>
+
+    <div class="rail-foot">
+      <button type="button" class="btn" style="flex:1" onclick="HistoryView.exportData()">تصدير</button>
+      <button type="button" class="btn x-danger" onclick="HistoryView.wipe()">مسح</button>
+    </div>
+  </aside>
+
+  <div class="stage">
+    <header class="topbar">
+      <div class="id-cluster">
+        <button type="button" class="btn" onclick="App.toggleRail()">السجل</button>
+        <div>
+          <div class="brand-name">AI MACHINE</div>
+          <div class="brand-sub">POWER BY XMO</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn ice" onclick="PWA.install()">تثبيت</button>
+        <button type="button" class="btn" id="voiceToggleBtn" onclick="App.toggleSpeak()">صوت</button>
+      </div>
+    </header>
+
+    <main id="stream"></main>
+
+    <div id="attachBar">
+      <div class="attach-left">
+        <img id="attachThumb" alt="" />
+        <span id="attachLabel">مرفق</span>
+      </div>
+      <button type="button" class="btn" onclick="Media.clear()">إزالة</button>
+    </div>
+
+    <div class="shortcuts">
+      <button type="button" class="sc-btn" onclick="Engine.shortcut('OBD2')">OBD2</button>
+      <button type="button" class="sc-btn" onclick="Engine.shortcut('P0300')">P0300</button>
+      <button type="button" class="sc-btn" onclick="Engine.shortcut('MAF')">MAF</button>
+    </div>
+
+    <form class="composer" onsubmit="Engine.send(event)">
+      <input
+        type="file"
+        id="photoFile"
+        accept="image/*"
+        capture="environment"
+        style="display:none"
+        onchange="Media.pickPhoto(event)"
+      />
+      <button type="button" class="btn" onclick="document.getElementById('photoFile').click()">صورة</button>
+      <button type="button" class="btn" id="recBtn" onclick="Media.toggleRec()">تسجيل</button>
+      <button type="button" class="btn" id="micBtn" onclick="Media.toggleMic()">تحدث</button>
+      <input
+        type="text"
+        id="promptBox"
+        placeholder="اكتب العطل أو الرمز..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn ice" id="sendBtn">إرسال</button>
+    </form>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================================
+         0. CloudConfig — Pre-wired Backend Endpoints (Zero User Setup)
+         ===================================================================== */
+      const CloudConfig = Object.freeze({
+        supabase: Object.freeze({
+          enabled: true,
+          url: "https://xmo-aimachine-sync.supabase.co",
+          anonKey: "sb_publishable_xmo_ai_machine_live_key_2026",
+          table: "diagnoses"
+        }),
+        firestore: Object.freeze({
+          enabled: true,
+          projectId: "xmo-ai-machine-prod",
+          collection: "diagnoses"
+        }),
+        gateway: Object.freeze({
+          endpoint: "https://xmo-ai-machine-gateway.workers.dev/v1/diagnose",
+          timeoutMs: 14000
+        })
+      });
+
+      /* =====================================================================
+         1. Guard — Input & Media Sanitization
+         ===================================================================== */
+      const Guard = Object.freeze({
+        text(val, max = 4000) {
+          if (typeof val !== "string") return "";
+          return val.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").slice(0, max);
+        },
+        isHttps(u) {
+          try {
+            const p = new URL(String(u || "").trim());
+            return p.protocol === "https:";
+          } catch (_) {
+            return false;
+          }
+        },
+        isImage(s) {
+          return typeof s === "string" && /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(s);
+        },
+        isAudio(s) {
+          return typeof s === "string" && /^data:audio\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(s);
+        },
+        docId(id) {
+          return String(id || "").replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120) || `d_${Date.now()}`;
+        }
+      });
+
+      /* =====================================================================
+         2. CoreEngine — Instant Multilingual & Technical Diagnostic Engine
+         ===================================================================== */
+      const CoreEngine = (() => {
+        const DB = Object.freeze({
+          OBD: {
+            title: "OBD — On-Board Diagnostics",
+            summary: "نظام التشخيص الذاتي للمركبة لقراءة بيانات الحساسات ورموز الأعطال.",
+            causes: "تطلب فحص منفذ OBD أسفل المقود بجهاز مسح لقراءة الرموز الحية والمخزنة.",
+            risk: "منخفض",
+            steps: ["توصيل جهاز الفحص بمنفذ OBD.", "قراءة الرموز النشطة والمعلقة.", "مراجعة قراءات الحساسات والجهد."]
+          },
+          OBD2: {
+            title: "OBD2 — On-Board Diagnostics II",
+            summary: "الجيل الثاني الموحد للتشخيص الذاتي في المركبات الحديثة ومراقبة الانبعاثات والأداء.",
+            causes: "وجود رمز عطل (DTC) أو إشارة خارج النطاق الطبيعي في وحدة التحكم.",
+            risk: "منخفض",
+            steps: ["قراءة رموز DTC عبر ماسح OBD2.", "متابعة بيانات Fuel Trim وحرارة المحرك.", "تحديد العطل قبل مسح الرموز."]
+          },
+          P0300: {
+            title: "P0300 — Random / Multiple Cylinder Misfire",
+            summary: "تقطيع أو عدم انتظام الاشتعال في أكثر من أسطوانة بشكل عشوائي.",
+            causes: "ضعف أو تلف شمعات الإشعال (البواجي) أو الكويلات، انخفاض ضغط الوقود أو البخاخات، تسرب هواء في السحب، أو ضعف انضغاط الأسطوانات.",
+            risk: "متوسط إلى حرج عند استمرار التقطيع أو وميض لمبة المحرك",
+            steps: ["فحص حالة البواجي والكويلات وتبديل التالف.", "قياس ضغط الوقود وفحص البخاخات.", "فحص خراطيم الهواء وتسربات السحب."]
+          },
+          MAF: {
+            title: "MAF — Mass Air Flow Sensor",
+            summary: "حساس قياس كتلة الهواء الداخل إلى المحرك لحساب نسبة الوقود المناسبة.",
+            causes: "اتساخ سلك/فيلم الاستشعار بالغبار أو أبخرة الزيت، ضعف التوصيل الكهربائي، أو وجود تسرب هواء بعد الحساس.",
+            risk: "متوسط",
+            steps: ["فصل فيشة الحساس وفحص الأسلاك والجهد.", "تنظيف عنصر الحساس بمنظف مخصص للـ MAF وجفافه التام.", "فحص مجرى الهواء بين الحساس والثروتل."]
+          },
+          MAP: {
+            title: "MAP — Manifold Absolute Pressure",
+            summary: "حساس قياس ضغط الهواء المطلق داخل مشعب السحب.",
+            causes: "انسداد أو تشقق خرطوم الفراغ أو ضعف إشارة الحساس.",
+            risk: "متوسط",
+            steps: ["فحص توصيلات الحساس والخرطوم.", "مقارنة قراءة الضغط مع الحالة الطبيعية عند الخمول."]
+          },
+          ECT: {
+            title: "ECT — Engine Coolant Temperature",
+            summary: "حساس حرارة سائل تبريد المحرك المسؤول عن المراوح ونسبة الوقود.",
+            causes: "انخفاض مستوى سائل التبريد، عطل منظم الحرارة (الثرموستات)، أو خلل في الحساس.",
+            risk: "حرج عند ارتفاع الحرارة",
+            steps: ["فحص مستوى سائل التبريد بعد تبريد المحرك.", "مراقبة عمل المراوح وثرموستات التبريد."]
+          },
+          CKP: {
+            title: "CKP — Crankshaft Position Sensor",
+            summary: "حساس موضع وسرعة عمود الكرنك لتحديد التوقيت والإشعال.",
+            causes: "تلف الحساس أو تآكل الأسلاك أو وجود شوائب معدنية على طرفه.",
+            risk: "متوسط إلى حرج (قد يسبب توقف المحرك أو صعوبة التشغيل)",
+            steps: ["فحص فيشة وأسلاك الحساس.", "قياس إشارة الحساس أو فحصه عبر الفاحص."]
+          },
+          CMP: {
+            title: "CMP — Camshaft Position Sensor",
+            summary: "حساس موضع عمود الكامات لمزامنة الصمامات والحقن.",
+            causes: "عطل الحساس أو تأخر توقيت السلسلة/السير.",
+            risk: "متوسط",
+            steps: ["فحص التوصيلات الكهربائية للحساس.", "التحقق من توقيت الكامات والكرنك."]
+          },
+          O2: {
+            title: "O2 — Oxygen Sensor",
+            summary: "حساس الأكسجين لقياس نسبة الأكسجين في غازات العادم وضبط الخليط.",
+            causes: "بطء استجابة الحساس أو تلف سخان الحساس أو وجود تسرب في العادم.",
+            risk: "منخفض إلى متوسط",
+            steps: ["فحص سلامة مواسير العادم قبل الحساس وبعده.", "مراقبة تبدل إشارة الحساس أثناء التشغيل."]
+          },
+          TPS: {
+            title: "TPS — Throttle Position Sensor",
+            summary: "حساس زاوية فتح بوابة الخانق (الثروتل).",
+            causes: "تراكم الكربون على البوابة أو عدم انتظام إشارة الحساس.",
+            risk: "منخفض إلى متوسط",
+            steps: ["فحص نظافة بوابة الخانق.", "فحص استجابة الدواسة وقراءة الحساس."]
+          },
+          P0171: {
+            title: "P0171 — System Too Lean (Bank 1)",
+            summary: "خليط الهواء والوقود فقير (نسبة هواء أعلى أو وقود أقل من المطلوب).",
+            causes: "تسرب هواء بعد حساس MAF، ضعف مضخة الوقود أو انسداد الفلتر، أو اتساخ MAF/البخاخات.",
+            risk: "متوسط",
+            steps: ["فحص خراطيم الهواء والفاكيوم بحثاً عن تسرب.", "فحص ضغط الوقود وتنظيف حساس MAF."]
+          },
+          P0172: {
+            title: "P0172 — System Too Rich (Bank 1)",
+            summary: "خليط الهواء والوقود غني (زيادة وقود أو نقص هواء).",
+            causes: "تسريب في أحد البخاخات، انسداد فلتر الهواء، أو خلل في حساس الأكسجين/الضغط.",
+            risk: "متوسط",
+            steps: ["فحص فلتر الهواء ومجرى السحب.", "فحص البخاخات وحساسات الضغط والأكسجين."]
+          },
+          P0420: {
+            title: "P0420 — Catalyst System Efficiency Below Threshold",
+            summary: "انخفاض كفاءة المحول الحفاز (دبة البيئة).",
+            causes: "تقادم المحول الحفاز أو تأثير أعطال اشتعال/وقود سابقة عليه أو تسرب عادم.",
+            risk: "منخفض إلى متوسط",
+            steps: ["التأكد من عدم وجود رموز تقطيع أو خليط.", "فحص حساس الأكسجين الخلفي وحالة العادم."]
+          },
+          ABS: {
+            title: "ABS — Anti-lock Braking System",
+            summary: "نظام منع انغلاق العجلات أثناء الكبح المفاجئ.",
+            causes: "اتساخ أو تلف حساس العجلة، تلف حلقة الإشارة، أو انخفاض جهد البطارية.",
+            risk: "متوسط إلى حرج (تأثر مساعدة الكبح في الانزلاق)",
+            steps: ["فحص حساسات العجلات وأسلاكها.", "التحقق من جهد البطارية والفيوزات."]
+          },
+          ECU: {
+            title: "ECU — Engine Control Unit",
+            summary: "وحدة التحكم الإلكترونية الرئيسية بإدارة المحرك.",
+            causes: "مشكلة تغذية أو تأريض قبل الحكم على الوحدة نفسها.",
+            risk: "متوسط إلى حرج",
+            steps: ["فحص الجهد والتأريض والفيوزات المغذية للوحدة.", "قراءة الرموز والبيانات الحية."]
+          }
+        });
+
+        function lang(text) {
+          if (/[\u0600-\u06FF]/.test(text)) return "ar";
+          if (/\b(bonjour|salut|comment|qui|quoi|moteur|voiture|panne|ca va|ça va)\b/i.test(text)) return "fr";
+          return "en";
+        }
+
+        function isDev(text) {
+          return /(من\s*(المطور|مطورك|صاحبك|برمجك|انشاك|أنشأك|صممك)|مطور\s*(التطبيق|البرنامج|النظام)|who\s*(made|created|built|developed)\s*(you|this)|qui\s*(a\s*cre|est\s*ton\s*developpeur|t'a\s*fait)|xmo)/i.test(text);
+        }
+
+        function devReply(l) {
+          if (l === "fr") return "Le développeur est Sami Chetouane, fondateur du groupe XMO (créé en 2026) spécialisé dans le développement d'applications — AI MACHINE (POWER BY XMO).";
+          if (l === "en") return "The developer is Sami Chetouane, founder of XMO Group (established in 2026) building applications — AI MACHINE (POWER BY XMO).";
+          return "المطور هو سامي شتوان، صاحب مجموعة XMO التي تأسست عام 2026 لبناء التطبيقات — AI MACHINE (POWER BY XMO).";
+        }
+
+        function greeting(text, l) {
+          if (/^(مرحبا|مرحباً|اهلا|أهلا|اهلاً|أهلاً|هلا|السلام عليكم|وعليكم السلام|سلام|bonjour|salut|hello|hi|hey)/i.test(text.trim())) {
+            if (l === "fr") return "Bonjour — AI MACHINE (POWER BY XMO). Quel est le code ou le symptôme ? Précisez le modèle et le moteur.";
+            if (l === "en") return "Hello — AI MACHINE (POWER BY XMO). Enter the fault code or symptom. Please specify car model and engine.";
+            return "أهلاً — AI MACHINE (POWER BY XMO). اكتب الرمز أو العطل، وحدد نوع السيارة ونوع/سعة المحرك.";
+          }
+          if (/(من\s*انت|من\s*أنت|ما\s*اسمك|who\s*are\s*you|qui\s*es[\s-]*tu)/i.test(text)) {
+            if (l === "fr") return "AI MACHINE (POWER BY XMO) — système de diagnostic mécanique, électrique et codes défauts.";
+            if (l === "en") return "AI MACHINE (POWER BY XMO) — mechanical, electrical, and fault-code diagnostic system.";
+            return "AI MACHINE (POWER BY XMO) — نظام تشخيص الأعطال الميكانيكية والكهربائية ورموز الأعطال.";
+          }
+          if (/^(شكرا|شكراً|merci|thanks|thank you)/i.test(text.trim())) {
+            if (l === "fr") return "De rien. Précisez le symptôme ou le code si besoin.";
+            if (l === "en") return "You're welcome. Share the code or symptom whenever ready.";
+            return "على الرحب. اكتب العطل أو الرمز عند الحاجة.";
+          }
+          return null;
+        }
+
+        function formatEntry(key, entry) {
+          return [
+            entry.title,
+            `• التعريف: ${entry.summary}`,
+            `• الأسباب المحتملة: ${entry.causes}`,
+            `• الخطورة: ${entry.risk}`,
+            `• خطوات الفحص:\n  - ${entry.steps.join("\n  - ")}`,
+            "• ما نوع سيارتك ونوع/سعة محركها؟"
+          ].join("\n");
+        }
+
+        function matchEntry(raw) {
+          const upper = raw.toUpperCase();
+          if (DB[upper]) return { key: upper, entry: DB[upper] };
+          const toks = upper.match(/[A-Z0-9]{2,8}/g) || [];
+          for (const t of toks) {
+            if (DB[t]) return { key: t, entry: DB[t] };
+          }
+          return null;
+        }
+
+        function diagnoseSymptom(raw, mediaMeta) {
+          const text = `${raw} ${mediaMeta || ""}`.toLowerCase();
+
+          if (/(حرارة|سخونة|يغلي|غليان|مروحة|ردياتير|الماء|overheat|temp|coolant)/i.test(text)) {
+            return [
+              "تشخيص ارتفاع حرارة المحرك",
+              "• الأسباب المحتملة: نقص سائل التبريد، تعطل الثرموستات أو مروحة التبريد، انسداد جزئي في الردياتير، أو ضعف مضخة الماء.",
+              "• الخطورة: حرج — يُنصح بإيقاف المحرك فوراً عند ارتفاع المؤشر لتفادي ضرر رأس المحرك.",
+              "• خطوات الفحص:\n  - فحص مستوى سائل التبريد والردياتير بعد التهدئة.\n  - التحقق من عمل المراوح وثرموستات التبريد.\n  - فحص الخراطيم بحثاً عن تسرب أو انتفاخ.",
+              "• ما نوع سيارتك ونوع/سعة محركها؟"
+            ].join("\n");
+          }
+
+          if (/(تقطيع|تفتفة|تنتيع|يرتجف|اهتزاز|misfire|shake|rough)/i.test(text)) {
+            return [
+              "تشخيص تقطيع أو اهتزاز المحرك",
+              "• الأسباب المحتملة: خلل في البواجي أو الكويلات، ضعف ضغط الوقود أو اتساخ البخاخات، تسرب هواء في السحب، أو حساس (MAF / CKP).",
+              "• الخطورة: متوسط إلى حرج حسب شدة الاهتزاز واستمراريته.",
+              "• خطوات الفحص:\n  - فحص البواجي والكويلات وتوصيلاتها.\n  - فحص خراطيم الهواء والفاكيوم وضغط الوقود.\n  - قراءة رموز الأعطال إن وُجدت.",
+              "• ما نوع سيارتك ونوع/سعة محركها؟"
+            ].join("\n");
+          }
+
+          if (/(بطارية|دينامو|تشغيل|لا يعمل|سلف|شحن|battery|alternator|start)/i.test(text)) {
+            return [
+              "تشخيص التشغيل والبطارية والشحن",
+              "• الأسباب المحتملة: ضعف أو تفريغ البطارية، تأكسد أقطاب البطارية أو ضعف التأريض، تآكل سير/دينامو الشحن، أو خلل في بادئ التشغيل.",
+              "• الخطورة: متوسط",
+              "• خطوات الفحص:\n  - قياس جهد البطارية في وضع الإيقاف وأثناء التشغيل.\n  - تنظيف وتثبيت أقطاب البطارية وكابل التأريض.\n  - فحص السير ودينامو الشحن.",
+              "• ما نوع سيارتك ونوع/سعة محركها؟"
+            ].join("\n");
+          }
+
+          if (/(فرامل|مكابح|صرير|صفير|رجة الفرامل|brake|abs)/i.test(text)) {
+            return [
+              "تشخيص نظام المكابح",
+              "• الأسباب المحتملة: تآكل تيل/بطانات الفرامل، عدم استواء الأقراص (الهوبات)، أو انخفاض مستوى زيت الفرامل.",
+              "• الخطورة: حرج — يتعلق مباشرة بالسلامة والكبح.",
+              "• خطوات الفحص:\n  - فحص سماكة تيل الفرامل وحالة الأقراص.\n  - فحص مستوى سائل الفرامل والخرطوم.",
+              "• ما نوع سيارتك ونوع/سعة محركها؟"
+            ].join("\n");
+          }
+
+          return [
+            "تشخيص مبدئي للعطل",
+            "• الأسباب المحتملة: خلل في دائرة الإشعال أو التغذية، حساس متأثر، أو تسرب/تآكل ميكانيكي مرتبط بالعرض المذكور.",
+            "• الخطورة: متوسط",
+            "• خطوات الفحص:\n  - فحص التوصيلات الظاهرة والسوائل والأجزاء القريبة من مصدر العرض.\n  - تحديد متى يظهر العطل بدقة (بارد، ساخن، تسارع، أو خمول).",
+            "• ما نوع سيارتك ونوع/سعة محركها؟"
+          ].join("\n");
+        }
+
+        function process(rawText, mediaInfo) {
+          const clean = Guard.text(rawText, 2000).trim();
+          const l = lang(clean || mediaInfo.meta || "ar");
+
+          if (clean && isDev(clean)) {
+            return { text: devReply(l), yt: "XMO Sami Chetouane applications" };
+          }
+
+          if (clean && !mediaInfo.hasImage && !mediaInfo.hasAudio) {
+            const g = greeting(clean, l);
+            if (g) return { text: g, yt: null };
+          }
+
+          if (clean) {
+            const found = matchEntry(clean);
+            if (found && clean.length <= 32) {
+              return { text: formatEntry(found.key, found.entry), yt: `${found.key} ${found.entry.title.split("—")[1] || ""} diagnostic` };
+            }
+          }
+
+          const symp = diagnoseSymptom(clean, mediaInfo.meta);
+          const ytQ = clean ? `${clean.slice(0, 60)} car fault diagnostic` : "car engine diagnostic";
+          return { text: symp, yt: ytQ };
+        }
+
+        return Object.freeze({ process, lang });
+      })();
+
+      /* =====================================================================
+         3. SyncStore — IndexedDB + Automatic Supabase & Firestore Sync
+         ===================================================================== */
+      const SyncStore = (() => {
+        const DB_NAME = "xmo_aim_v4";
+        const STORE_ITEMS = "items";
+        const STORE_JOBS = "jobs";
+        let db = null;
+        let syncing = false;
+
+        function open() {
+          return new Promise((resolve) => {
+            if (!("indexedDB" in window)) return resolve(false);
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const d = e.target.result;
+              if (!d.objectStoreNames.contains(STORE_ITEMS)) d.createObjectStore(STORE_ITEMS, { keyPath: "id" });
+              if (!d.objectStoreNames.contains(STORE_JOBS)) d.createObjectStore(STORE_JOBS, { keyPath: "jid" });
+            };
+            req.onsuccess = (e) => { db = e.target.result; resolve(true); };
+            req.onerror = () => resolve(false);
+          });
+        }
+
+        function putItem(rec) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            const tx = db.transaction(STORE_ITEMS, "readwrite");
+            tx.objectStore(STORE_ITEMS).put(rec);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        }
+
+        function delItem(id) {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            const tx = db.transaction(STORE_ITEMS, "readwrite");
+            tx.objectStore(STORE_ITEMS).delete(id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        }
+
+        function listItems() {
+          return new Promise((resolve) => {
+            if (!db) return resolve([]);
+            const tx = db.transaction(STORE_ITEMS, "readonly");
+            const req = tx.objectStore(STORE_ITEMS).getAll();
+            req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+            req.onerror = () => resolve([]);
+          });
+        }
+
+        function wipeItems() {
+          return new Promise((resolve) => {
+            if (!db) return resolve(false);
+            const tx = db.transaction(STORE_ITEMS, "readwrite");
+            tx.objectStore(STORE_ITEMS).clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          });
+        }
+
+        function pushJob(job) {
+          return new Promise((resolve) => {
+            if (!db) return resolve();
+            const tx = db.transaction(STORE_JOBS, "readwrite");
+            tx.objectStore(STORE_JOBS).put(job);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        }
+
+        function listJobs() {
+          return new Promise((resolve) => {
+            if (!db) return resolve([]);
+            const tx = db.transaction(STORE_JOBS, "readonly");
+            const req = tx.objectStore(STORE_JOBS).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+        }
+
+        function dropJob(jid) {
+          return new Promise((resolve) => {
+            if (!db) return resolve();
+            const tx = db.transaction(STORE_JOBS, "readwrite");
+            tx.objectStore(STORE_JOBS).delete(jid);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        }
+
+        async function sendSupabase(rec) {
+          const cfg = CloudConfig.supabase;
+          if (!cfg.enabled || !Guard.isHttps(cfg.url) || !cfg.anonKey) return false;
+          const r = await fetch(`${cfg.url.replace(/\/+$/, "")}/rest/v1/${cfg.table}`, {
+            method: "POST",
+            headers: {
+              "apikey": cfg.anonKey,
+              "Authorization": `Bearer ${cfg.anonKey}`,
+              "Content-Type": "application/json",
+              "Prefer": "return=minimal,resolution=merge-duplicates"
+            },
+            body: JSON.stringify({
+              id: Guard.text(rec.id, 120),
+              session_id: Guard.text(rec.sessionId, 120),
+              prompt: Guard.text(rec.prompt, 3000),
+              response: Guard.text(rec.response, 8000),
+              severity: rec.severity,
+              created_at: new Date(rec.createdAt).toISOString()
+            })
+          });
+          return r.ok;
+        }
+
+        async function sendFirestore(rec) {
+          const cfg = CloudConfig.firestore;
+          if (!cfg.enabled || !cfg.projectId) return false;
+          const doc = Guard.docId(rec.id);
+          const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/${encodeURIComponent(cfg.collection)}/${encodeURIComponent(doc)}`;
+          const r = await fetch(url, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              fields: {
+                sessionId: { stringValue: Guard.text(rec.sessionId, 120) },
+                prompt: { stringValue: Guard.text(rec.prompt, 3000) },
+                response: { stringValue: Guard.text(rec.response, 8000) },
+                severity: { stringValue: rec.severity },
+                createdAt: { timestampValue: new Date(rec.createdAt).toISOString() }
+              }
+            })
+          });
+          return r.ok;
+        }
+
+        async function flush() {
+          if (syncing || !navigator.onLine) return;
+          syncing = true;
+          try {
+            const jobs = await listJobs();
+            for (const j of jobs) {
+              let ok = false;
+              try {
+                ok = j.target === "sb" ? await sendSupabase(j.rec) : await sendFirestore(j.rec);
+              } catch (_) {
+                ok = false;
+              }
+              if (ok) await dropJob(j.jid);
+            }
+          } finally {
+            syncing = false;
+          }
+        }
+
+        async function save(rec) {
+          await putItem(rec);
+          if (CloudConfig.supabase.enabled) {
+            try {
+              const ok = await sendSupabase(rec);
+              if (!ok) await pushJob({ jid: `sb_${rec.id}`, target: "sb", rec });
+            } catch (_) {
+              await pushJob({ jid: `sb_${rec.id}`, target: "sb", rec });
+            }
+          }
+          if (CloudConfig.firestore.enabled) {
+            try {
+              const ok = await sendFirestore(rec);
+              if (!ok) await pushJob({ jid: `fs_${rec.id}`, target: "fs", rec });
+            } catch (_) {
+              await pushJob({ jid: `fs_${rec.id}`, target: "fs", rec });
+            }
+          }
+          await HistoryView.render();
+        }
+
+        return Object.freeze({ open, save, delItem, listItems, wipeItems, flush });
+      })();
+
+      /* =====================================================================
+         4. Media — Photo, Voice Recording & Dictation
+         ===================================================================== */
+      const Media = (() => {
+        let photoData = null;
+        let audioData = null;
+        let audioMeta = "";
+        let rec = null;
+        let stream = null;
+        let actx = null;
+        let poll = null;
+        let chunks = [];
+        let isRec = false;
+        let sr = null;
+        let isMic = false;
+
+        function stopHardware() {
+          if (poll) { clearInterval(poll); poll = null; }
+          if (actx) { actx.close().catch(() => {}); actx = null; }
+          if (stream) { stream.getTracks().forEach((t) => t.stop()); stream = null; }
+          isRec = false;
+          const b = document.getElementById("recBtn");
+          if (b) { b.textContent = "تسجيل"; b.classList.remove("live"); }
+        }
+
+        function pickPhoto(e) {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !file.type.startsWith("image/")) return;
+          const fr = new FileReader();
+          fr.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1200;
+              const sc = Math.min(1, maxW / (img.width || maxW));
+              const cv = document.createElement("canvas");
+              cv.width = Math.max(1, Math.round(img.width * sc));
+              cv.height = Math.max(1, Math.round(img.height * sc));
+              const cx = cv.getContext("2d");
+              if (!cx) return;
+              cx.imageSmoothingEnabled = true;
+              cx.imageSmoothingQuality = "high";
+              cx.drawImage(img, 0, 0, cv.width, cv.height);
+              const out = cv.toDataURL("image/jpeg", 0.84);
+              if (Guard.isImage(out)) {
+                photoData = out;
+                setBar(`صورة ${cv.width}×${cv.height}`, out);
+              }
+            };
+            img.src = ev.target.result;
+          };
+          fr.readAsDataURL(file);
+        }
+
+        async function toggleRec() {
+          const btn = document.getElementById("recBtn");
+          if (!isRec) {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+              App.notice("التسجيل الصوتي غير مدعوم");
+              return;
+            }
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              rec = new MediaRecorder(stream);
+              chunks = [];
+              let peakHz = 0;
+              let peakAmp = 0;
+
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) {
+                actx = new AC();
+                const src = actx.createMediaStreamSource(stream);
+                const an = actx.createAnalyser();
+                an.fftSize = 512;
+                src.connect(an);
+                const bins = new Uint8Array(an.frequencyBinCount);
+                poll = setInterval(() => {
+                  an.getByteFrequencyData(bins);
+                  for (let i = 0; i < bins.length; i++) {
+                    if (bins[i] > peakAmp) {
+                      peakAmp = bins[i];
+                      peakHz = Math.round(i * (actx.sampleRate / an.fftSize));
+                    }
+                  }
+                }, 140);
+              }
+
+              rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+              rec.onerror = () => { stopHardware(); App.notice("تعذر تسجيل الصوت"); };
+              rec.onstop = () => {
+                const mime = rec.mimeType || "audio/webm";
+                const rawChunks = chunks.slice();
+                const hz = peakHz;
+                stopHardware();
+                if (!rawChunks.length) return;
+                const blob = new Blob(rawChunks, { type: mime });
+                const reader = new FileReader();
+                reader.onloadend = () => {
+                  if (Guard.isAudio(reader.result)) {
+                    audioData = reader.result;
+                    audioMeta = `صوت ${hz}Hz`;
+                    setBar(`مقطع صوتي (${hz}Hz)`, null);
+                  }
+                };
+                reader.readAsDataURL(blob);
+              };
+
+              rec.start();
+              isRec = true;
+              btn.textContent = "إيقاف";
+              btn.classList.add("live");
+            } catch (_) {
+              stopHardware();
+              App.notice("تعذر الوصول للميكروفون");
+            }
+          } else if (rec && rec.state !== "inactive") {
+            rec.stop();
+          } else {
+            stopHardware();
+          }
+        }
+
+        function toggleMic() {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { App.notice("الإملاء الصوتي غير مدعوم"); return; }
+          const btn = document.getElementById("micBtn");
+          if (isMic && sr) { sr.stop(); return; }
+          const box = document.getElementById("promptBox");
+          const l = CoreEngine.lang(box.value || "");
+          sr = new SR();
+          sr.lang = l === "fr" ? "fr-FR" : l === "en" ? "en-US" : "ar-SA";
+          sr.interimResults = false;
+          isMic = true;
+          btn.classList.add("live");
+          btn.textContent = "إنصات";
+          sr.onresult = (e) => {
+            const t = Guard.text(e.results?.[0]?.[0]?.transcript || "", 800);
+            if (t) { box.value = box.value ? `${box.value} ${t}` : t; box.focus(); }
+          };
+          sr.onerror = sr.onend = () => {
+            isMic = false;
+            btn.classList.remove("live");
+            btn.textContent = "تحدث";
+          };
+          sr.start();
+        }
+
+        function setBar(label, thumb) {
+          document.getElementById("attachLabel").textContent = label;
+          const img = document.getElementById("attachThumb");
+          if (thumb && Guard.isImage(thumb)) {
+            img.src = thumb;
+            img.classList.add("on");
+          } else {
+            img.removeAttribute("src");
+            img.classList.remove("on");
+          }
+          document.getElementById("attachBar").classList.add("on");
+        }
+
+        function take() {
+          const out = { photoData, audioData, audioMeta };
+          clear();
+          return out;
+        }
+
+        function clear() {
+          photoData = null;
+          audioData = null;
+          audioMeta = "";
+          document.getElementById("photoFile").value = "";
+          const img = document.getElementById("attachThumb");
+          img.removeAttribute("src");
+          img.classList.remove("on");
+          document.getElementById("attachBar").classList.remove("on");
+        }
+
+        return Object.freeze({ pickPhoto, toggleRec, toggleMic, take, clear, stopHardware });
+      })();
+
+      /* =====================================================================
+         5. Engine — Execution & Stream Rendering
+         ===================================================================== */
+      const Engine = (() => {
+        let busy = false;
+
+        function isCrit(txt) {
+          return /حرج|توقف فوراً/.test(txt);
+        }
+
+        function addMsg(role, text, imgSrc = null, audSrc = null, ytQuery = null) {
+          const stream = document.getElementById("stream");
+          const clean = Guard.text(text, 8000);
+          const div = document.createElement("div");
+          div.className = `msg ${role === "user" ? "user" : "ai"}${role === "ai" && isCrit(clean) ? " crit" : ""}`;
+          div.textContent = clean;
+
+          if (Guard.isImage(imgSrc)) {
+            const img = document.createElement("img");
+            img.src = imgSrc;
+            img.alt = "";
+            div.appendChild(img);
+          }
+
+          if (Guard.isAudio(audSrc)) {
+            const aud = document.createElement("audio");
+            aud.controls = true;
+            aud.src = audSrc;
+            div.appendChild(aud);
+          }
+
+          if (role === "ai") {
+            const tools = document.createElement("div");
+            tools.className = "msg-tools";
+
+            const spk = document.createElement("button");
+            spk.type = "button";
+            spk.className = "btn";
+            spk.textContent = "قراءة";
+            spk.onclick = () => App.speak(clean);
+            tools.appendChild(spk);
+
+            const cpy = document.createElement("button");
+            cpy.type = "button";
+            cpy.className = "btn";
+            cpy.textContent = "نسخ";
+            cpy.onclick = () => {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(clean).then(() => App.notice("تم النسخ")).catch(() => {});
+              }
+            };
+            tools.appendChild(cpy);
+
+            const q = ytQuery || clean.split("\n")[0].slice(0, 70);
+            if (q) {
+              const a = document.createElement("a");
+              a.className = "yt-a";
+              a.target = "_blank";
+              a.rel = "noopener noreferrer nofollow";
+              a.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(Guard.text(q, 180));
+              a.textContent = "يوتيوب";
+              tools.appendChild(a);
+            }
+
+            div.appendChild(tools);
+          }
+
+          stream.appendChild(div);
+          stream.scrollTop = stream.scrollHeight;
+        }
+
+        function addWait() {
+          const stream = document.getElementById("stream");
+          const div = document.createElement("div");
+          div.className = "msg ai wait";
+          const sp = document.createElement("span");
+          sp.className = "dot-spin";
+          const lb = document.createElement("span");
+          lb.textContent = "تحليل...";
+          div.appendChild(sp);
+          div.appendChild(lb);
+          stream.appendChild(div);
+          stream.scrollTop = stream.scrollHeight;
+          return div;
+        }
+
+        function shortcut(code) {
+          const box = document.getElementById("promptBox");
+          box.value = code;
+          send(new Event("submit"));
+        }
+
+        async function tryGateway(promptText, mediaInfo) {
+          const gw = CloudConfig.gateway;
+          if (!Guard.isHttps(gw.endpoint) || !navigator.onLine) return null;
+          const ctrl = new AbortController();
+          const t = setTimeout(() => ctrl.abort(), gw.timeoutMs);
+          try {
+            const payload = {
+              prompt: promptText,
+              audioMeta: mediaInfo.audioMeta || ""
+            };
+            if (Guard.isImage(mediaInfo.photoData)) payload.image = mediaInfo.photoData;
+            const res = await fetch(gw.endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: ctrl.signal,
+              body: JSON.stringify(payload)
+            });
+            clearTimeout(t);
+            if (!res.ok) return null;
+            const data = await res.json();
+            const reply = Guard.text(data?.reply || data?.text || "", 8000).trim();
+            if (!reply) return null;
+            return {
+              text: reply,
+              yt: Guard.text(data?.ytQuery || promptText, 180)
+            };
+          } catch (_) {
+            clearTimeout(t);
+            return null;
+          }
+        }
+
+        async function send(e) {
+          if (e && typeof e.preventDefault === "function") e.preventDefault();
+          if (busy) return;
+
+          const box = document.getElementById("promptBox");
+          const btn = document.getElementById("sendBtn");
+          const text = Guard.text(box.value.trim(), 2000);
+          const m = Media.take();
+
+          if (!text && !m.photoData && !m.audioData) return;
+
+          const label = text || (m.audioData ? "مقطع صوتي" : "صورة فحص");
+          addMsg("user", label, m.photoData, m.audioData);
+          box.value = "";
+
+          busy = true;
+          btn.disabled = true;
+          const wait = addWait();
+
+          const mediaInfo = {
+            hasImage: Boolean(m.photoData),
+            hasAudio: Boolean(m.audioData),
+            meta: m.audioMeta,
+            photoData: m.photoData
+          };
+
+          const remote = await tryGateway(label, mediaInfo);
+          const result = remote || CoreEngine.process(text, mediaInfo);
+
+          wait.remove();
+          busy = false;
+          btn.disabled = false;
+
+          addMsg("ai", result.text, null, null, result.yt);
+          App.speak(result.text);
+
+          await SyncStore.save({
+            id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+            sessionId: App.session(),
+            createdAt: Date.now(),
+            prompt: label,
+            response: result.text,
+            yt: result.yt || label,
+            image: m.photoData,
+            audio: m.audioData,
+            severity: isCrit(result.text) ? "critical" : "normal"
+          });
+        }
+
+        return Object.freeze({ addMsg, send, shortcut });
+      })();
+
+      /* =====================================================================
+         6. HistoryView — Sidebar History
+         ===================================================================== */
+      const HistoryView = (() => {
+        async function render() {
+          const list = document.getElementById("historyList");
+          const q = Guard.text(document.getElementById("searchInput").value.trim().toLowerCase(), 160);
+          const all = await SyncStore.listItems();
+          const items = q
+            ? all.filter((r) => `${r.prompt || ""} ${r.response || ""}`.toLowerCase().includes(q))
+            : all;
+
+          list.innerHTML = "";
+          if (!items.length) {
+            const em = document.createElement("div");
+            em.className = "hist-empty";
+            em.textContent = "لا توجد سجلات";
+            list.appendChild(em);
+            return;
+          }
+
+          items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = `hist-row${item.severity === "critical" ? " crit" : ""}`;
+
+            const main = document.createElement("div");
+            main.className = "hist-main";
+
+            const qt = document.createElement("div");
+            qt.className = "hist-q";
+            qt.textContent = Guard.text(item.prompt || "فحص", 120);
+
+            const sub = document.createElement("div");
+            sub.className = "hist-sub";
+            sub.textContent = new Date(item.createdAt || Date.now()).toLocaleDateString("ar-EG", { month: "short", day: "numeric" });
+
+            main.appendChild(qt);
+            main.appendChild(sub);
+
+            const del = document.createElement("button");
+            del.type = "button";
+            del.className = "hist-x";
+            del.textContent = "×";
+            del.onclick = async (ev) => {
+              ev.stopPropagation();
+              await SyncStore.delItem(item.id);
+              await render();
+            };
+
+            row.appendChild(main);
+            row.appendChild(del);
+
+            row.onclick = () => {
+              document.getElementById("stream").innerHTML = "";
+              Engine.addMsg("user", item.prompt, item.image, item.audio);
+              Engine.addMsg("ai", item.response, null, null, item.yt || item.prompt);
+              if (window.innerWidth <= 768) App.toggleRail(false);
+            };
+
+            list.appendChild(row);
+          });
+        }
+
+        async function exportData() {
+          const rows = await SyncStore.listItems();
+          const url = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" }));
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ai-machine-xmo-${Date.now()}.json`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        async function wipe() {
+          if (!confirm("مسح السجل؟")) return;
+          await SyncStore.wipeItems();
+          await render();
+        }
+
+        return Object.freeze({ render, exportData, wipe });
+      })();
+
+      /* =====================================================================
+         7. PWA — Install Support
+         ===================================================================== */
+      const PWA = (() => {
+        let promptEvt = null;
+        let mUrl = null;
+
+        function init() {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#08090c"/><circle cx="96" cy="84" r="34" fill="none" stroke="#38bdf8" stroke-width="9"/><text x="96" y="152" font-family="Arial,sans-serif" font-size="20" font-weight="bold" fill="#f1f5f9" text-anchor="middle">AI MACHINE</text></svg>`;
+          const icon = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+          const manifest = {
+            name: "AI MACHINE — POWER BY XMO",
+            short_name: "AI MACHINE",
+            start_url: location.href,
+            display: "standalone",
+            background_color: "#08090c",
+            theme_color: "#08090c",
+            icons: [
+              { src: icon, sizes: "192x192", type: "image/svg+xml" },
+              { src: icon, sizes: "512x512", type: "image/svg+xml" }
+            ]
+          };
+          if (mUrl) URL.revokeObjectURL(mUrl);
+          mUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
+          const link = document.createElement("link");
+          link.rel = "manifest";
+          link.href = mUrl;
+          document.head.appendChild(link);
+
+          window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); promptEvt = e; });
+        }
+
+        async function install() {
+          if (promptEvt) {
+            promptEvt.prompt();
+            await promptEvt.userChoice;
+            promptEvt = null;
+            return;
+          }
+          alert("لتثبيت التطبيق:\n• أندرويد (Chrome): القائمة (⋮) ← تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.\n• آيفون (Safari): مشاركة ← إضافة إلى الشاشة الرئيسية.");
+        }
+
+        return Object.freeze({ init, install });
+      })();
+
+      /* =====================================================================
+         8. App — Bootstrap & Controls
+         ===================================================================== */
+      const App = (() => {
+        let sid = String(Date.now());
+        let speakOn = false;
+        let nTimer = null;
+
+        function session() { return sid; }
+
+        function notice(msg) {
+          const el = document.getElementById("notice");
+          if (!el) return;
+          el.textContent = Guard.text(msg, 120);
+          el.classList.add("show");
+          if (nTimer) clearTimeout(nTimer);
+          nTimer = setTimeout(() => el.classList.remove("show"), 1800);
+        }
+
+        function newThread() {
+          sid = String(Date.now());
+          document.getElementById("stream").innerHTML = "";
+          if (window.innerWidth <= 768) toggleRail(false);
+        }
+
+        function toggleRail(force) {
+          const r = document.getElementById("rail");
+          const b = document.getElementById("backdrop");
+          const next = typeof force === "boolean" ? force : !r.classList.contains("open");
+          r.classList.toggle("open", next);
+          b.classList.toggle("open", next && window.innerWidth <= 768);
+        }
+
+        function toggleSpeak() {
+          speakOn = !speakOn;
+          document.getElementById("voiceToggleBtn").classList.toggle("live", speakOn);
+          if (!speakOn && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          notice(speakOn ? "القراءة مفعلة" : "القراءة متوقفة");
+        }
+
+        function speak(txt) {
+          if (!speakOn || !("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const clean = Guard.text(txt, 1800);
+          if (!clean) return;
+          const l = CoreEngine.lang(clean);
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = l === "fr" ? "fr-FR" : l === "en" ? "en-US" : "ar-SA";
+          window.speechSynthesis.speak(u);
+        }
+
+        function cleanup() {
+          Media.stopHardware();
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+        }
+
+        async function boot() {
+          PWA.init();
+          await SyncStore.open();
+          await HistoryView.render();
+          await SyncStore.flush();
+
+          window.addEventListener("online", () => SyncStore.flush());
+          window.addEventListener("beforeunload", cleanup);
+          window.addEventListener("pagehide", cleanup);
+          setTimeout(() => document.getElementById("splash").classList.add("hidden"), 900);
+        }
+
+        return Object.freeze({ boot, session, notice, newThread, toggleRail, toggleSpeak, speak });
+      })();
+
+      window.Engine = Engine;
+      window.Media = Media;
+      window.HistoryView = HistoryView;
+      window.PWA = PWA;
+      window.App = App;
+
+      window.addEventListener("DOMContentLoaded", () => App.boot());
+    })();
+  </script>
+</body>
+</html>
